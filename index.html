@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready">
+  <title>90's Something — Neon Arcade Trivia</title>
+  <style>
+    @font-face {
+      font-family: 'PressStart2P';
+      src: url('assets/fonts/PressStart2P-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'ChakraPetch';
+      src: url('assets/fonts/ChakraPetch-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-deep: #090314;
+      --crt-casing: #22113a;
+      --crt-casing-dark: #130824;
+      --crt-screen: #0d0521;
+      --neon-magenta: #ff2a85;
+      --neon-cyan: #00f0ff;
+      --neon-lime: #b8ff00;
+      --neon-yellow: #ffe600;
+      --neon-purple: #9d4edd;
+      --text-main: #f7f4ff;
+      --text-dim: #b8a9d9;
+      --font-pixel: 'PressStart2P', monospace;
+      --font-ui: 'ChakraPetch', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      user-select: none;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 0;
+      touch-action: none;
+    }
+
+    /* Full-viewport stage container with safe-area padding */
+    .stage-shell {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+
+    /* Chunky Retro CRT Television Cabinet */
+    .crt-cabinet {
+      position: relative;
+      width: min(980px, 100%);
+      max-height: 100%;
+      background: linear-gradient(160deg, #2d164e 0%, var(--crt-casing) 48%, var(--crt-casing-dark) 100%);
+      border: 4px solid #4e2a84;
+      border-radius: 26px;
+      padding: 14px 18px 16px;
+      box-shadow:
+        0 0 0 3px #120624,
+        0 18px 50px rgba(0, 0, 0, 0.8),
+        0 0 36px rgba(255, 42, 133, 0.25),
+        inset 0 2px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .crt-cabinet.crt-shake {
+      animation: crtShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes crtShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 3px); }
+      40% { transform: translate(7px, -4px); }
+      60% { transform: translate(-6px, -2px); }
+      80% { transform: translate(5px, 2px); }
+    }
+
+    /* Top CRT Hardware Strip */
+    .crt-top-bezel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .crt-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .crt-power-led {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--neon-lime);
+      box-shadow: 0 0 10px var(--neon-lime);
+      flex-shrink: 0;
+    }
+
+    .crt-channel-badge {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--neon-lime);
+      background: rgba(8, 3, 20, 0.85);
+      border: 2px solid rgba(184, 255, 0, 0.55);
+      border-radius: 6px;
+      padding: 5px 10px;
+      text-shadow: 0 0 8px rgba(184, 255, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    .crt-top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-mute {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--neon-cyan);
+      background: #130826;
+      border: 2px solid var(--neon-cyan);
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-mute:hover,
+    .btn-mute:focus-visible {
+      background: rgba(0, 240, 255, 0.16);
+      outline: none;
+    }
+
+    .btn-mute:active {
+      transform: scale(0.95);
+    }
+
+    .btn-mute.muted {
+      color: var(--neon-magenta);
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 10px rgba(255, 42, 133, 0.25);
+    }
+
+    /* Inner Curved Glowing CRT Glass Screen */
+    .crt-screen {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 35%, #1d0c3d 0%, var(--crt-screen) 72%, #070212 100%);
+      border: 4px solid #0b0418;
+      border-radius: 20px;
+      box-shadow:
+        inset 0 0 38px rgba(0, 240, 255, 0.18),
+        inset 0 0 90px rgba(0, 0, 0, 0.8),
+        0 0 18px rgba(0, 240, 255, 0.22);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Glowing CRT Scanlines & Phosphor Vignette Overlay */
+    .crt-screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.22) 0px,
+          rgba(0, 0, 0, 0.22) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        radial-gradient(ellipse at center, transparent 62%, rgba(4, 0, 14, 0.52) 100%);
+      border-radius: 16px;
+    }
+
+    .screen-view {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== TITLE SCREEN ==================== */
+    .title-view {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 6px;
+      gap: 14px;
+    }
+
+    .title-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .host-badge {
+      width: 112px;
+      height: 102px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.55));
+    }
+
+    #host-canvas {
+      width: 112px;
+      height: 102px;
+      display: block;
+    }
+
+    .logo-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-kicker {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--neon-lime);
+      letter-spacing: 0.14em;
+      text-shadow: 0 0 10px rgba(184, 255, 0, 0.7);
+    }
+
+    .game-title {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(26px, 4.6vw, 48px);
+      line-height: 1.22;
+      color: var(--neon-cyan);
+      text-shadow:
+        3px 3px 0 var(--neon-magenta),
+        -2px -2px 0 #3a0ca3,
+        0 0 24px rgba(0, 240, 255, 0.65);
+      letter-spacing: 0.03em;
+    }
+
+    .title-tagline {
+      margin: 0;
+      font-size: clamp(15px, 2vw, 20px);
+      color: var(--text-main);
+      max-width: 620px;
+      line-height: 1.35;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .title-stats-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .neon-pill {
+      background: rgba(15, 6, 36, 0.9);
+      border: 2px solid var(--neon-magenta);
+      border-radius: 10px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.25);
+    }
+
+    .neon-pill-label {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .neon-pill-val {
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      color: var(--neon-yellow);
+      text-shadow: 0 0 8px rgba(255, 230, 0, 0.65);
+    }
+
+    .btn-primary-arcade {
+      font-family: var(--font-pixel);
+      font-size: clamp(16px, 2.2vw, 22px);
+      color: #0b0318;
+      background: linear-gradient(180deg, var(--neon-lime) 0%, #8de600 100%);
+      border: 3px solid #eaff99;
+      border-radius: 14px;
+      padding: 15px 38px;
+      min-height: 54px;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      box-shadow:
+        0 6px 0 #4d7c00,
+        0 0 26px rgba(184, 255, 0, 0.55);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary-arcade:hover,
+    .btn-primary-arcade:focus-visible {
+      filter: brightness(1.08);
+      outline: none;
+    }
+
+    .btn-primary-arcade:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #4d7c00,
+        0 0 16px rgba(184, 255, 0, 0.45);
+    }
+
+    .how-to-box {
+      background: rgba(14, 6, 34, 0.85);
+      border: 2px solid rgba(0, 240, 255, 0.35);
+      border-radius: 12px;
+      padding: 10px 16px;
+      max-width: 680px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .how-to-rules {
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .how-to-controls {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--neon-cyan);
+      line-height: 1.5;
+    }
+
+    /* ==================== GAMEPLAY SCREEN ==================== */
+    .play-hud {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .hud-stat {
+      background: rgba(12, 5, 30, 0.92);
+      border: 2px solid rgba(157, 78, 221, 0.55);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .hud-label {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .hud-value {
+      font-family: var(--font-pixel);
+      font-size: clamp(13px, 1.8vw, 17px);
+      color: var(--neon-cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+    }
+
+    .hud-value.score-val {
+      color: var(--neon-yellow);
+    }
+
+    .hud-value.mult-val {
+      color: var(--neon-lime);
+    }
+
+    .hud-value.mult-val.hot-mult {
+      color: var(--neon-magenta);
+      text-shadow: 0 0 12px rgba(255, 42, 133, 0.85);
+    }
+
+    /* Countdown Timer Bar */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 14px;
+      background: #14082b;
+      border: 2px solid #49257e;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-lime));
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.65);
+      transition: width 0.08s linear;
+    }
+
+    .timer-fill.urgent {
+      background: linear-gradient(90deg, var(--neon-magenta), #ff6b00);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.85);
+    }
+
+    .timer-text {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--neon-lime);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .timer-text.urgent {
+      color: var(--neon-magenta);
+    }
+
+    /* Question Stage: CRT PiP Game Show Host beside Question Card */
+    .question-stage {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .host-pip-box {
+      width: 146px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #210e46 0%, #120629 100%);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 14px;
+      padding: 7px 7px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      box-shadow:
+        0 0 16px rgba(0, 240, 255, 0.22),
+        inset 0 0 16px rgba(0, 240, 255, 0.1);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .host-pip-box.is-celebrate {
+      border-color: var(--neon-lime);
+      box-shadow:
+        0 0 20px rgba(184, 255, 0, 0.45),
+        inset 0 0 18px rgba(184, 255, 0, 0.16);
+    }
+
+    .host-pip-box.is-wince {
+      border-color: var(--neon-magenta);
+      box-shadow:
+        0 0 20px rgba(255, 42, 133, 0.45),
+        inset 0 0 18px rgba(255, 42, 133, 0.18);
+    }
+
+    .host-pip-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      letter-spacing: 0.06em;
+      color: #ff69ab;
+    }
+
+    .host-onair-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--neon-magenta);
+      box-shadow: 0 0 8px var(--neon-magenta);
+      flex-shrink: 0;
+      animation: onAirBlink 1.1s steps(2, start) infinite;
+    }
+
+    .host-pip-box.is-celebrate .host-onair-dot {
+      background: var(--neon-lime);
+      box-shadow: 0 0 8px var(--neon-lime);
+    }
+
+    @keyframes onAirBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .host-pip-screen {
+      position: relative;
+      width: 100%;
+      max-width: 128px;
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid #090314;
+      background: #0d0521;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .host-pip-screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.24) 0px,
+        rgba(0, 0, 0, 0.24) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    #gameplay-host-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .host-pip-caption {
+      width: 100%;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      letter-spacing: 0.04em;
+      color: var(--neon-cyan);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 0 6px rgba(0, 240, 255, 0.5);
+    }
+
+    .host-pip-box.is-celebrate .host-pip-caption {
+      color: var(--neon-lime);
+      text-shadow: 0 0 8px rgba(184, 255, 0, 0.75);
+    }
+
+    .host-pip-box.is-wince .host-pip-caption {
+      color: #ff69ab;
+      text-shadow: 0 0 8px rgba(255, 42, 133, 0.75);
+    }
+
+    /* Question Card */
+    .question-card {
+      flex: 1;
+      min-width: 0;
+      background: rgba(17, 7, 41, 0.92);
+      border: 2px solid rgba(0, 240, 255, 0.45);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.08);
+    }
+
+    .question-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-pill {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: #0b0318;
+      background: var(--neon-cyan);
+      border-radius: 6px;
+      padding: 5px 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .category-pill.audio-pill {
+      background: var(--neon-magenta);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.65);
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: clamp(17px, 2.3vw, 23px);
+      line-height: 1.32;
+      color: var(--text-main);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Special Audio Clip Challenge Box */
+    .audio-challenge-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 42, 133, 0.12);
+      border: 2px solid var(--neon-magenta);
+      border-radius: 10px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+
+    .audio-vis-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 190px;
+    }
+
+    #audio-visualizer {
+      width: 168px;
+      height: 40px;
+      border-radius: 6px;
+      border: 2px solid rgba(0, 240, 255, 0.5);
+      flex-shrink: 0;
+    }
+
+    .audio-status-label {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      line-height: 1.45;
+      color: var(--neon-yellow);
+    }
+
+    .btn-replay {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: #0b0318;
+      background: var(--neon-cyan);
+      border: 2px solid #bdf9ff;
+      border-radius: 9px;
+      padding: 10px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+      white-space: nowrap;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* 2x2 Answer Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 56px;
+      padding: 11px 14px;
+      background: linear-gradient(180deg, #1f0e46 0%, #150932 100%);
+      border: 2px solid #59329e;
+      border-radius: 12px;
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: clamp(15px, 1.8vw, 18px);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0c041e;
+      transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .option-btn:hover:not(:disabled):not(.suppress-hover) {
+        border-color: var(--neon-cyan);
+        background: linear-gradient(180deg, #2a135d 0%, #1b0c40 100%);
+      }
+    }
+
+    .option-btn.suppress-hover {
+      transition: none;
+    }
+
+    .option-btn:focus-visible:not(:disabled):not(.suppress-hover) {
+      border-color: var(--neon-cyan);
+      background: linear-gradient(180deg, #2a135d 0%, #1b0c40 100%);
+      outline: none;
+    }
+
+    .option-btn:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .opt-key {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--neon-cyan);
+      background: #0d0522;
+      border: 2px solid rgba(0, 240, 255, 0.65);
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-label {
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .option-btn.correct {
+      border-color: var(--neon-lime);
+      background: linear-gradient(180deg, rgba(184, 255, 0, 0.28) 0%, rgba(70, 120, 0, 0.35) 100%);
+      box-shadow: 0 0 18px rgba(184, 255, 0, 0.45);
+    }
+
+    .option-btn.correct .opt-key {
+      background: var(--neon-lime);
+      color: #090314;
+      border-color: var(--neon-lime);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--neon-magenta);
+      background: linear-gradient(180deg, rgba(255, 42, 133, 0.32) 0%, rgba(110, 10, 52, 0.4) 100%);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.5);
+    }
+
+    .option-btn.wrong .opt-key {
+      background: var(--neon-magenta);
+      color: #ffffff;
+      border-color: var(--neon-magenta);
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.42;
+    }
+
+    /* Feedback Banner */
+    .feedback-banner {
+      border-radius: 11px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .feedback-banner.is-correct {
+      background: rgba(184, 255, 0, 0.14);
+      border: 2px solid var(--neon-lime);
+    }
+
+    .feedback-banner.is-wrong {
+      background: rgba(255, 42, 133, 0.16);
+      border: 2px solid var(--neon-magenta);
+    }
+
+    .feedback-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(10px, 1.4vw, 13px);
+      color: var(--neon-yellow);
+    }
+
+    .feedback-banner.is-correct .feedback-title {
+      color: var(--neon-lime);
+    }
+
+    .feedback-banner.is-wrong .feedback-title {
+      color: #ff69ab;
+    }
+
+    .feedback-detail {
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .play-footer-hint {
+      margin-top: auto;
+      text-align: center;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--text-dim);
+      opacity: 0.85;
+    }
+
+    /* ==================== GAME OVER / SUMMARY SCREEN ==================== */
+    .gameover-view {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 6px;
+    }
+
+    .gameover-title {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(20px, 3.4vw, 34px);
+      color: var(--neon-magenta);
+      text-shadow: 0 0 18px rgba(255, 42, 133, 0.7), 2px 2px 0 var(--neon-cyan);
+    }
+
+    .new-record-badge {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: #0b0318;
+      background: var(--neon-yellow);
+      border-radius: 99px;
+      padding: 6px 14px;
+      box-shadow: 0 0 18px rgba(255, 230, 0, 0.75);
+    }
+
+    .summary-rank {
+      font-family: var(--font-pixel);
+      font-size: clamp(11px, 1.6vw, 14px);
+      color: var(--neon-cyan);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: min(560px, 100%);
+    }
+
+    .summary-card {
+      background: rgba(15, 6, 36, 0.92);
+      border: 2px solid rgba(0, 240, 255, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .summary-card-label {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .summary-card-val {
+      font-family: var(--font-pixel);
+      font-size: clamp(14px, 2.2vw, 20px);
+      color: var(--neon-lime);
+    }
+
+    /* ==================== LIGHTNING ROUND ==================== */
+    .crt-cabinet.lightning-mode {
+      border-color: var(--neon-yellow);
+      box-shadow:
+        0 0 0 3px #120624,
+        0 18px 50px rgba(0, 0, 0, 0.85),
+        0 0 46px rgba(255, 230, 0, 0.42),
+        0 0 24px rgba(255, 42, 133, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .crt-screen.lt-wrong-flash {
+      border-color: var(--neon-magenta);
+      box-shadow:
+        inset 0 0 65px rgba(255, 42, 133, 0.72),
+        0 0 26px rgba(255, 42, 133, 0.65);
+    }
+
+    .lightning-view {
+      gap: 12px;
+      justify-content: flex-start;
+    }
+
+    .lt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(24, 8, 48, 0.92);
+      border: 2px solid var(--neon-yellow);
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: 0 0 18px rgba(255, 230, 0, 0.22);
+    }
+
+    .lt-badge-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(11px, 1.6vw, 15px);
+      color: var(--neon-yellow);
+      text-shadow: 0 0 12px rgba(255, 230, 0, 0.85), 2px 2px 0 var(--neon-magenta);
+      letter-spacing: 0.04em;
+    }
+
+    .lt-progress-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lt-pips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lt-pip {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 2px solid rgba(255, 230, 0, 0.45);
+      background: rgba(12, 4, 28, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: rgba(255, 230, 0, 0.3);
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .lt-pip.lit {
+      background: var(--neon-lime);
+      border-color: #f4ffbd;
+      color: #090314;
+      box-shadow: 0 0 14px rgba(184, 255, 0, 0.85);
+      transform: scale(1.1);
+    }
+
+    .lt-progress-label {
+      font-family: var(--font-pixel);
+      font-size: clamp(9px, 1.3vw, 12px);
+      color: var(--neon-cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.65);
+      white-space: nowrap;
+    }
+
+    .lt-progress-label.doubled {
+      color: var(--neon-lime);
+      text-shadow: 0 0 12px rgba(184, 255, 0, 0.9);
+    }
+
+    .lt-score-chip {
+      font-family: var(--font-pixel);
+      font-size: clamp(10px, 1.4vw, 13px);
+      color: var(--neon-yellow);
+      background: #100526;
+      border: 2px solid rgba(0, 240, 255, 0.5);
+      border-radius: 8px;
+      padding: 6px 10px;
+      white-space: nowrap;
+    }
+
+    /* Pulsing 10.0s Lightning Countdown Bar */
+    .lt-timer-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lt-timer-track {
+      flex: 1;
+      height: 18px;
+      background: #16072e;
+      border: 2px solid var(--neon-yellow);
+      border-radius: 99px;
+      overflow: hidden;
+      box-shadow: 0 0 14px rgba(255, 230, 0, 0.35);
+    }
+
+    .lt-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--neon-magenta), var(--neon-yellow), var(--neon-lime));
+      box-shadow: 0 0 16px rgba(255, 230, 0, 0.9);
+      animation: ltPulseBar 0.45s ease-in-out infinite alternate;
+    }
+
+    .lt-timer-fill.urgent {
+      background: linear-gradient(90deg, #ff0044, var(--neon-magenta), #ff7b00);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.95);
+    }
+
+    @keyframes ltPulseBar {
+      0% { filter: brightness(0.95); }
+      100% { filter: brightness(1.25); }
+    }
+
+    .lt-timer-text {
+      font-family: var(--font-pixel);
+      font-size: clamp(14px, 2vw, 19px);
+      color: var(--neon-yellow);
+      text-shadow: 0 0 12px rgba(255, 230, 0, 0.8);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .lt-timer-text.urgent {
+      color: var(--neon-magenta);
+      text-shadow: 0 0 14px rgba(255, 42, 133, 0.9);
+    }
+
+    /* Intro & Result Cards inside Lightning View */
+    .lt-splash-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      background: rgba(18, 6, 42, 0.94);
+      border: 3px solid var(--neon-yellow);
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow:
+        inset 0 0 32px rgba(255, 230, 0, 0.14),
+        0 0 24px rgba(255, 230, 0, 0.25);
+    }
+
+    .lt-splash-card.is-won {
+      border-color: var(--neon-lime);
+      box-shadow:
+        inset 0 0 36px rgba(184, 255, 0, 0.22),
+        0 0 28px rgba(184, 255, 0, 0.4);
+    }
+
+    .lt-splash-card.is-lost {
+      border-color: var(--neon-magenta);
+      box-shadow:
+        inset 0 0 32px rgba(255, 42, 133, 0.2),
+        0 0 24px rgba(255, 42, 133, 0.35);
+    }
+
+    .lt-splash-kicker {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--neon-cyan);
+      letter-spacing: 0.1em;
+    }
+
+    .lt-splash-title {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(20px, 3.6vw, 36px);
+      line-height: 1.25;
+      color: var(--neon-yellow);
+      text-shadow: 3px 3px 0 var(--neon-magenta), 0 0 20px rgba(255, 230, 0, 0.8);
+    }
+
+    .lt-splash-card.is-won .lt-splash-title {
+      color: var(--neon-lime);
+      text-shadow: 3px 3px 0 #1f5c00, 0 0 24px rgba(184, 255, 0, 0.85);
+    }
+
+    .lt-splash-card.is-lost .lt-splash-title {
+      color: var(--neon-magenta);
+      text-shadow: 3px 3px 0 #3a0ca3, 0 0 20px rgba(255, 42, 133, 0.8);
+    }
+
+    .lt-splash-sub {
+      margin: 0;
+      font-size: clamp(15px, 2vw, 20px);
+      color: var(--text-main);
+      max-width: 560px;
+      line-height: 1.35;
+    }
+
+    .lt-score-preview {
+      font-family: var(--font-pixel);
+      font-size: clamp(12px, 1.8vw, 17px);
+      color: var(--neon-lime);
+      background: rgba(9, 3, 20, 0.9);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 10px;
+      padding: 10px 18px;
+      text-shadow: 0 0 10px rgba(184, 255, 0, 0.65);
+    }
+
+    .lt-active-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .lt-question-card {
+      background: rgba(20, 7, 46, 0.94);
+      border: 2px solid var(--neon-yellow);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: inset 0 0 22px rgba(255, 230, 0, 0.1);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .lt-question-card.is-wrong-flash {
+      border-color: var(--neon-magenta);
+      background: rgba(110, 10, 48, 0.65);
+    }
+
+    .lt-question-text {
+      margin: 0;
+      font-size: clamp(18px, 2.5vw, 25px);
+      line-height: 1.28;
+      color: #ffffff;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+    }
+
+    .lt-option-btn {
+      border-color: rgba(255, 230, 0, 0.55);
+    }
+
+    .lt-option-btn .opt-key {
+      color: var(--neon-yellow);
+      border-color: rgba(255, 230, 0, 0.7);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .lt-option-btn:hover:not(:disabled):not(.suppress-hover) {
+        border-color: var(--neon-yellow);
+        background: linear-gradient(180deg, #35166e 0%, #230d4f 100%);
+      }
+    }
+
+    .lt-option-btn:focus-visible:not(:disabled):not(.suppress-hover) {
+      border-color: var(--neon-yellow);
+      background: linear-gradient(180deg, #35166e 0%, #230d4f 100%);
+      outline: none;
+    }
+
+    .lightning-bonus-badge {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: #0b0318;
+      background: linear-gradient(90deg, var(--neon-yellow), var(--neon-lime));
+      border-radius: 99px;
+      padding: 6px 14px;
+      box-shadow: 0 0 18px rgba(184, 255, 0, 0.75);
+    }
+
+    /* ==================== ARCADE HIGH SCORES & 3-CHAR INITIALS ==================== */
+    .btn-secondary-arcade {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--neon-cyan);
+      background: rgba(15, 6, 36, 0.92);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 10px;
+      padding: 10px 16px;
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-secondary-arcade:hover,
+    .btn-secondary-arcade:focus-visible {
+      background: rgba(0, 240, 255, 0.16);
+      outline: none;
+    }
+
+    .btn-secondary-arcade:active {
+      transform: scale(0.96);
+    }
+
+    .highscores-view {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 8px 6px;
+    }
+
+    .highscores-title {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(18px, 3vw, 28px);
+      color: var(--neon-yellow);
+      text-shadow: 2px 2px 0 var(--neon-magenta), 0 0 18px rgba(255, 230, 0, 0.7);
+    }
+
+    .arcade-board {
+      width: min(560px, 100%);
+      background: rgba(12, 4, 30, 0.94);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: inset 0 0 24px rgba(0, 240, 255, 0.1), 0 0 18px rgba(0, 240, 255, 0.18);
+    }
+
+    .arcade-board.compact {
+      padding: 8px 12px;
+      gap: 4px;
+    }
+
+    .board-header,
+    .board-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 120px;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-family: var(--font-pixel);
+    }
+
+    .board-header {
+      font-size: 9px;
+      color: var(--text-dim);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 0;
+      padding-bottom: 6px;
+    }
+
+    .board-row {
+      font-size: clamp(11px, 1.5vw, 14px);
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .arcade-board.compact .board-row {
+      font-size: clamp(10px, 1.3vw, 12px);
+      padding: 4px 8px;
+    }
+
+    .board-row.rank-1 {
+      color: var(--neon-yellow);
+      text-shadow: 0 0 8px rgba(255, 230, 0, 0.55);
+    }
+
+    .board-row.rank-2 {
+      color: var(--neon-cyan);
+    }
+
+    .board-row.rank-3 {
+      color: var(--neon-magenta);
+    }
+
+    .board-row.is-new {
+      background: rgba(184, 255, 0, 0.18);
+      border: 1px solid var(--neon-lime);
+      color: var(--neon-lime);
+      box-shadow: 0 0 12px rgba(184, 255, 0, 0.35);
+    }
+
+    .board-rank {
+      text-align: left;
+    }
+
+    .board-name {
+      text-align: center;
+      letter-spacing: 0.22em;
+    }
+
+    .board-score {
+      text-align: right;
+    }
+
+    .board-2x-tag {
+      display: inline-block;
+      font-size: 8px;
+      color: #0b0318;
+      background: var(--neon-yellow);
+      border-radius: 4px;
+      padding: 2px 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+      letter-spacing: 0;
+    }
+
+    /* 3-Character Arcade Initials Entry Box */
+    .initials-entry-box {
+      width: min(560px, 100%);
+      background: rgba(26, 8, 54, 0.95);
+      border: 2px solid var(--neon-yellow);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 22px rgba(255, 230, 0, 0.28);
+    }
+
+    .initials-label {
+      font-family: var(--font-pixel);
+      font-size: clamp(9px, 1.3vw, 11px);
+      color: var(--neon-yellow);
+      text-shadow: 0 0 8px rgba(255, 230, 0, 0.7);
+    }
+
+    .initials-form-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .initials-input {
+      width: 152px;
+      height: 46px;
+      background: #0a0319;
+      border: 3px solid var(--neon-cyan);
+      border-radius: 10px;
+      color: var(--neon-lime);
+      font-family: var(--font-pixel);
+      font-size: 22px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.35em;
+      padding: 0 6px 0 14px;
+      box-shadow: inset 0 0 14px rgba(0, 240, 255, 0.22), 0 0 12px rgba(0, 240, 255, 0.35);
+      caret-color: var(--neon-yellow);
+    }
+
+    .initials-input:focus {
+      outline: none;
+      border-color: var(--neon-yellow);
+      box-shadow: inset 0 0 16px rgba(255, 230, 0, 0.28), 0 0 16px rgba(255, 230, 0, 0.55);
+    }
+
+    .btn-save-initials {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: #0b0318;
+      background: linear-gradient(180deg, var(--neon-yellow) 0%, #ffb700 100%);
+      border: 2px solid #fff59d;
+      border-radius: 10px;
+      padding: 12px 18px;
+      min-height: 46px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #8a5a00, 0 0 16px rgba(255, 230, 0, 0.5);
+    }
+
+    .btn-save-initials:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #8a5a00;
+    }
+
+    /* Compact Landscape Phone (e.g. 844x390) & Small Height Responsive Rules */
+    @media (max-height: 480px) {
+      .stage-shell {
+        padding: 6px 10px;
+      }
+      .crt-cabinet {
+        padding: 8px 12px 10px;
+        border-radius: 16px;
+        gap: 6px;
+      }
+      .crt-screen {
+        padding: 10px 14px;
+        border-radius: 14px;
+      }
+      .screen-view {
+        gap: 7px;
+      }
+      .host-badge, #host-canvas {
+        width: 74px;
+        height: 68px;
+      }
+      .game-title {
+        font-size: 24px;
+      }
+      .title-tagline {
+        font-size: 14px;
+      }
+      .how-to-box {
+        padding: 6px 12px;
+      }
+      .how-to-rules {
+        font-size: 13px;
+      }
+      .btn-primary-arcade {
+        padding: 10px 28px;
+        min-height: 44px;
+        font-size: 15px;
+      }
+      .hud-stat {
+        padding: 4px 6px;
+      }
+      .question-stage {
+        gap: 8px;
+      }
+      .host-pip-box {
+        width: 96px;
+        padding: 4px;
+        gap: 3px;
+        border-radius: 10px;
+      }
+      .host-pip-screen {
+        max-width: 84px;
+        border-radius: 7px;
+      }
+      .host-pip-header,
+      .host-pip-caption {
+        font-size: 7px;
+      }
+      .question-card {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .question-text {
+        font-size: 15px;
+      }
+      .option-btn {
+        min-height: 44px;
+        padding: 7px 10px;
+        font-size: 14px;
+      }
+      .play-footer-hint {
+        display: none;
+      }
+      .summary-card {
+        padding: 8px;
+      }
+      .lt-header {
+        padding: 5px 10px;
+      }
+      .lt-pip {
+        width: 22px;
+        height: 22px;
+        font-size: 10px;
+      }
+      .lt-timer-track {
+        height: 14px;
+      }
+      .lt-question-card {
+        padding: 8px 12px;
+      }
+      .lt-question-text {
+        font-size: 16px;
+      }
+      .lt-splash-card {
+        padding: 10px 12px;
+        gap: 7px;
+      }
+    }
+
+    /* Portrait Phone (e.g. 390x844) */
+    @media (max-width: 620px) {
+      .play-hud {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .question-stage {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .host-pip-box {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 5px 10px;
+      }
+      .host-pip-screen {
+        width: 64px;
+        height: 64px;
+        max-width: 64px;
+        flex-shrink: 0;
+        order: -1;
+      }
+      .host-pip-header {
+        width: auto;
+        flex-shrink: 0;
+        font-size: 8px;
+      }
+      .host-pip-caption {
+        width: auto;
+        flex: 1;
+        text-align: right;
+        font-size: 9px;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .crt-channel-badge {
+        font-size: 9px;
+        padding: 5px 7px;
+      }
+      .btn-mute {
+        font-size: 9px;
+        padding: 6px 8px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .lt-header {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage-shell">
+    <section id="crt-cabinet" class="crt-cabinet" aria-label="90's Something Retro CRT Quiz">
+      <header class="crt-top-bezel">
+        <div class="crt-brand-group">
+          <span class="crt-power-led" aria-hidden="true"></span>
+          <div id="crt-channel-badge" class="crt-channel-badge">CH 90 • MENU</div>
+        </div>
+        <div class="crt-top-controls">
+          <button id="btn-mute" class="btn-mute" type="button" aria-label="Toggle Sound">SFX: ON</button>
+        </div>
+      </header>
+
+      <div id="crt-screen" class="crt-screen">
+        <!-- TITLE / MENU VIEW -->
+        <div id="view-title" class="screen-view title-view">
+          <div class="title-hero-row">
+            <div class="host-badge" aria-hidden="true">
+              <canvas id="host-canvas" width="128" height="116"></canvas>
+            </div>
+            <div class="logo-stack">
+              <span class="logo-kicker">★ NEON ARCADE TRIVIA ★</span>
+              <h1 class="game-title">90's SOMETHING</h1>
+            </div>
+          </div>
+
+          <p class="title-tagline">
+            12 timed rounds of pure 1990s nostalgia — plus a 10-second Lightning Round to double your score!
+          </p>
+
+          <div class="title-stats-strip">
+            <div class="neon-pill">
+              <span class="neon-pill-label">HIGH SCORE</span>
+              <span id="title-highscore" class="neon-pill-val">00000</span>
+            </div>
+            <button id="btn-view-scores" class="btn-secondary-arcade" type="button">★ HIGH SCORES</button>
+          </div>
+
+          <button id="btn-play" class="btn-primary-arcade" type="button">PLAY</button>
+
+          <div class="how-to-box">
+            <div class="how-to-rules">
+              Answer fast to stack <strong>1X–4X Multipliers</strong>. Survive Q12 for a <strong>10s 2X Lightning Round</strong>!
+            </div>
+            <div id="title-controls-hint" class="how-to-controls">
+              CLICK OR PRESS 1-4 TO ANSWER • R REPLAYS AUDIO • M MUTES SOUND
+            </div>
+          </div>
+        </div>
+
+        <!-- QUIZ GAMEPLAY VIEW -->
+        <div id="view-play" class="screen-view hidden">
+          <div class="play-hud" aria-label="Score and Streak">
+            <div class="hud-stat">
+              <span class="hud-label">SCORE</span>
+              <span id="hud-score" class="hud-value score-val">00000</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">STREAK</span>
+              <span id="hud-streak" class="hud-value">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">MULTIPLIER</span>
+              <span id="hud-mult" class="hud-value mult-val">1X</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">ROUND</span>
+              <span id="hud-progress" class="hud-value">Q 1/12</span>
+            </div>
+          </div>
+
+          <div class="timer-row" aria-label="Round Countdown">
+            <div class="timer-track">
+              <div id="hud-timer-fill" class="timer-fill"></div>
+            </div>
+            <div id="hud-timer-text" class="timer-text">15s</div>
+          </div>
+
+          <div class="question-stage">
+            <aside id="host-pip-box" class="host-pip-box" aria-label="Game Show Host">
+              <div class="host-pip-header">
+                <span class="host-onair-dot" aria-hidden="true"></span>
+                <span>ON AIR</span>
+              </div>
+              <div class="host-pip-screen">
+                <canvas id="gameplay-host-canvas" width="128" height="128" aria-label="Animated 90s TV Game Show Host"></canvas>
+              </div>
+              <div id="host-pip-caption" class="host-pip-caption">LIVE HOST</div>
+            </aside>
+
+            <div class="question-card">
+              <div class="question-header-row">
+                <span id="question-category" class="category-pill">POP CULTURE</span>
+              </div>
+              <h2 id="question-text" class="question-text">Loading 90s transmission...</h2>
+
+              <div id="audio-challenge-box" class="audio-challenge-box hidden">
+                <div class="audio-vis-wrap">
+                  <canvas id="audio-visualizer" width="168" height="40" aria-label="Audio Equalizer"></canvas>
+                  <span id="audio-status-label" class="audio-status-label">PLAYING 90s SYNTH CLIP...</span>
+                </div>
+                <button id="btn-replay-clip" class="btn-replay" type="button">↻ REPLAY CLIP</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="options-grid" role="group" aria-label="Answer Choices">
+            <button id="opt-0" class="option-btn" type="button">
+              <span class="opt-key">1</span>
+              <span class="opt-label">Option A</span>
+            </button>
+            <button id="opt-1" class="option-btn" type="button">
+              <span class="opt-key">2</span>
+              <span class="opt-label">Option B</span>
+            </button>
+            <button id="opt-2" class="option-btn" type="button">
+              <span class="opt-key">3</span>
+              <span class="opt-label">Option C</span>
+            </button>
+            <button id="opt-3" class="option-btn" type="button">
+              <span class="opt-key">4</span>
+              <span class="opt-label">Option D</span>
+            </button>
+          </div>
+
+          <div id="feedback-banner" class="feedback-banner hidden" aria-live="polite">
+            <div id="feedback-title" class="feedback-title"></div>
+            <div id="feedback-detail" class="feedback-detail"></div>
+          </div>
+
+          <div id="play-controls-hint" class="play-footer-hint">
+            KEYS 1-4 ANSWER • R REPLAY AUDIO • M MUTE
+          </div>
+        </div>
+
+        <!-- SPECIAL 8-SECOND LIGHTNING ROUND VIEW -->
+        <div id="view-lightning" class="screen-view lightning-view hidden" aria-label="Lightning Round">
+          <div class="lt-header">
+            <div class="lt-badge-title">★ LIGHTNING ROUND! ★</div>
+            <div class="lt-progress-group">
+              <div class="lt-pips" aria-hidden="true">
+                <span id="lt-pip-0" class="lt-pip">1</span>
+                <span id="lt-pip-1" class="lt-pip">2</span>
+                <span id="lt-pip-2" class="lt-pip">3</span>
+              </div>
+              <span id="lt-progress-label" class="lt-progress-label">0/3 TO 2X SCORE</span>
+            </div>
+            <div id="lt-score-chip" class="lt-score-chip">SCORE: 00000</div>
+          </div>
+
+          <div class="lt-timer-row" aria-label="Lightning Countdown">
+            <div class="lt-timer-track">
+              <div id="lt-timer-fill" class="lt-timer-fill"></div>
+            </div>
+            <div id="lt-timer-text" class="lt-timer-text">10.0s</div>
+          </div>
+
+          <!-- Intro Banner before 10s clock starts -->
+          <div id="lt-intro-panel" class="lt-splash-card">
+            <div class="lt-splash-kicker">★ BONUS ROUND • DOUBLE OR NOTHING ★</div>
+            <h2 class="lt-splash-title">LIGHTNING ROUND!</h2>
+            <p class="lt-splash-sub">
+              Answer <strong>3 rapid-fire 90s questions</strong> before <strong>10.0 seconds</strong> run out to <strong>DOUBLE (2X)</strong> your total score!
+            </p>
+            <div id="lt-intro-preview" class="lt-score-preview">0 → 0 (2X)</div>
+            <button id="btn-lt-go" class="btn-primary-arcade" type="button">GO!</button>
+          </div>
+
+          <!-- Rapid-Fire Question Panel -->
+          <div id="lt-active-panel" class="lt-active-panel hidden">
+            <div id="lt-question-card" class="lt-question-card">
+              <h2 id="lt-question-text" class="lt-question-text">Rapid-fire question...</h2>
+            </div>
+
+            <div class="options-grid" role="group" aria-label="Lightning Answer Choices">
+              <button id="lt-opt-0" class="option-btn lt-option-btn" type="button">
+                <span class="opt-key">1</span>
+                <span class="opt-label">Choice A</span>
+              </button>
+              <button id="lt-opt-1" class="option-btn lt-option-btn" type="button">
+                <span class="opt-key">2</span>
+                <span class="opt-label">Choice B</span>
+              </button>
+              <button id="lt-opt-2" class="option-btn lt-option-btn" type="button">
+                <span class="opt-key">3</span>
+                <span class="opt-label">Choice C</span>
+              </button>
+              <button id="lt-opt-3" class="option-btn lt-option-btn" type="button">
+                <span class="opt-key">4</span>
+                <span class="opt-label">Choice D</span>
+              </button>
+            </div>
+
+            <div id="lt-controls-hint" class="play-footer-hint">
+              RAPID FIRE! CLICK OR PRESS 1-4 • WRONG ANSWERS KEEP GOING!
+            </div>
+          </div>
+
+          <!-- Result Celebration / Time's Up Panel -->
+          <div id="lt-result-panel" class="lt-splash-card hidden" aria-live="polite">
+            <div id="lt-result-kicker" class="lt-splash-kicker">★ LIGHTNING BONUS ★</div>
+            <h2 id="lt-result-title" class="lt-splash-title">2X SCORE DOUBLED!</h2>
+            <p id="lt-result-sub" class="lt-splash-sub">Unbelievable 90s reflexes!</p>
+            <div id="lt-result-score" class="lt-score-preview">1000 → 2000</div>
+          </div>
+        </div>
+
+        <!-- ARCADE HIGH SCORES VIEW -->
+        <div id="view-highscores" class="screen-view highscores-view hidden" aria-label="Arcade High Scores">
+          <h2 class="highscores-title">★ ARCADE HIGH SCORES ★</h2>
+          <div id="menu-leaderboard" class="arcade-board" role="table" aria-label="Top 5 High Scores"></div>
+          <button id="btn-scores-back" class="btn-primary-arcade" type="button">BACK</button>
+        </div>
+
+        <!-- END-OF-RUN SUMMARY VIEW -->
+        <div id="view-gameover" class="screen-view gameover-view hidden">
+          <h2 class="gameover-title">BROADCAST COMPLETE!</h2>
+          <div id="lightning-bonus-badge" class="lightning-bonus-badge hidden">★ 2X LIGHTNING SCORE DOUBLED! ★</div>
+          <div id="new-record-badge" class="new-record-badge hidden">★ NEW HIGH SCORE! ★</div>
+          <div id="sum-rank" class="summary-rank">RANK: ARCADE LEGEND</div>
+
+          <div id="initials-entry-box" class="initials-entry-box hidden">
+            <div class="initials-label">★ TOP 5 SCORE! ENTER 3-CHAR INITIALS ★</div>
+            <div class="initials-form-row">
+              <input id="initials-input" class="initials-input" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA" aria-label="Enter 3 arcade initials">
+              <button id="btn-save-initials" class="btn-save-initials" type="button">SAVE</button>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-card">
+              <span class="summary-card-label">FINAL SCORE</span>
+              <span id="sum-score" class="summary-card-val">0</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-card-label">HIGH SCORE</span>
+              <span id="sum-high" class="summary-card-val">0</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-card-label">BEST STREAK</span>
+              <span id="sum-streak" class="summary-card-val">0 IN A ROW</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-card-label">ACCURACY</span>
+              <span id="sum-accuracy" class="summary-card-val">0%</span>
+            </div>
+          </div>
+
+          <div id="gameover-leaderboard" class="arcade-board compact" role="table" aria-label="Top 5 High Scores"></div>
+
+          <button id="btn-play-again" class="btn-primary-arcade" type="button">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="dist/bundle.js"></script>
+</body>
+</html>
