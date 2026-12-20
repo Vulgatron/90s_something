@@ -1719,10 +1719,13 @@
       line-height: 1.4;
     }
     
+  }
+
 /* =========================================
    FOLDABLE INNER SCREEN — LANDSCAPE FIX
-   Targets wider landscape screens such as
-   the unfolded Galaxy Z Fold inner display.
+   Galaxy Z Fold unfolded display
+   IMPORTANT: This must be OUTSIDE the
+   max-height: 500px media query.
    ========================================= */
 
     @media (orientation: landscape)
@@ -1731,7 +1734,7 @@
        and (min-height: 481px)
        and (max-height: 900px) {
 
-  /* Keep the cabinet within the available viewport */
+  /* Fit cabinet to the available screen */
     .crt-cabinet {
       width: 100%;
       max-width: 100%;
@@ -1740,8 +1743,9 @@
       min-height: 0;
     }
 
-  /* Prevent the screen from forcing page overflow */
+  /* Keep scrolling inside the CRT screen */
     .crt-screen {
+      flex: 1;
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
@@ -1751,18 +1755,18 @@
       min-height: 0;
     }
 
-  /* Replace answer choices with feedback after selection */
+  /* Hide answer buttons once feedback appears */
     #view-play:has(#feedback-banner:not(.hidden)) .options-grid {
       display: none;
     }
 
-  /* Use the available answer area for feedback */
+  /* Let feedback occupy the freed answer area */
     #view-play:has(#feedback-banner:not(.hidden)) {
       min-height: 0;
     }
 
-    #view-play:has(#feedback-banner:not(.hidden)) .feedback-banner {
-      flex: 1;
+    #view-play:has(#feedback-banner:not(.hidden)) #feedback-banner {
+      flex: 1 1 auto;
       min-height: 0;
       max-height: 100%;
       overflow-y: auto;
@@ -1772,17 +1776,17 @@
       padding: 8px 12px;
     }
 
-  /* Keep feedback heading compact */
+  /* Compact feedback heading */
     #view-play:has(#feedback-banner:not(.hidden)) .feedback-title {
       font-size: clamp(12px, 1.6vw, 16px);
     }
 
-  /* Keep explanation readable without excessive height */
+  /* Compact but readable explanation */
     #view-play:has(#feedback-banner:not(.hidden)) .feedback-detail {
       font-size: clamp(12px, 1.5vw, 15px);
       line-height: 1.25;
+      overflow-wrap: anywhere;
     }
-    }    
   }
 
   </style>
