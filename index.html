@@ -1564,6 +1564,137 @@
         justify-content: center;
       }
     }
+    
+    /* Dedicated Landscape Phone Fit-to-Screen Layout */
+    @media (orientation: landscape) and (max-height: 500px) {
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .stage-shell {
+        height: 100dvh;
+        min-height: 0;
+        padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+      }
+ 
+      .crt-cabinet {
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+        padding: 6px 10px;
+        gap: 5px;
+        border-radius: 14px;
+      }
+
+      .crt-top-bezel {
+        flex-shrink: 0;
+      }
+
+      .crt-screen {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        padding: 7px 10px;
+      }
+
+      .screen-view {
+        min-height: 0;
+        gap: 5px;
+      }
+
+      /* Keep the gameplay HUD compact */
+      .play-hud {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .hud-stat {
+        padding: 3px 5px;
+        gap: 2px;
+      }
+
+      .hud-label {
+        font-size: 7px;
+      }
+
+      .hud-value {
+        font-size: 12px;
+      }
+
+      .timer-row {
+        flex-shrink: 0;
+      }
+
+      .timer-track {
+        height: 10px;
+      }
+
+      /* Keep host and question side-by-side */
+      .question-stage {
+        flex: 1;
+        min-height: 0;
+        gap: 7px;
+      }
+
+      .host-pip-box {
+        width: 82px;
+        padding: 3px;
+        gap: 2px;
+      }
+
+      .host-pip-screen {
+        max-width: 68px;
+      }
+
+      .host-pip-header,
+      .host-pip-caption {
+        font-size: 6px;
+      }
+
+      .question-card {
+        min-height: 0;
+        padding: 5px 9px;
+        gap: 4px;
+      }
+
+      .question-text {
+        font-size: 14px;
+        line-height: 1.2;
+      }
+
+      .category-pill {
+        font-size: 8px;
+        padding: 3px 6px;
+      }
+
+      /* Keep all four answers visible */
+      .options-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .option-btn {
+        min-height: 36px;
+        padding: 5px 8px;
+        gap: 7px;
+        font-size: 13px;
+      }
+
+      .opt-key {
+        width: 24px;
+        height: 24px;
+        font-size: 9px;
+      }
+
+      .play-footer-hint {
+        display: none;
+      }
+    }
+
   </style>
 </head>
 <body>
