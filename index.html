@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="pillowfort:mobile-ready">
   <title>90's Something — Neon Arcade Trivia</title>
+  <meta name="description" content="12 timed rounds of 1990s nostalgia trivia plus a 10-second Lightning Round inside a retro neon CRT arcade cabinet.">
+  <meta property="og:title" content="90's Something — Neon Arcade Trivia">
+  <meta property="og:description" content="12 timed rounds of 1990s nostalgia trivia plus a 10-second Lightning Round inside a retro neon CRT arcade cabinet.">
+  <meta name="theme-color" content="#090314">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="90's Trivia">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
   <style>
     @font-face {
       font-family: 'PressStart2P';
@@ -180,6 +190,113 @@
       color: var(--neon-magenta);
       border-color: var(--neon-magenta);
       box-shadow: 0 0 10px rgba(255, 42, 133, 0.25);
+    }
+
+    .btn-install {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--neon-lime);
+      background: #130826;
+      border: 2px solid var(--neon-lime);
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 12px rgba(184, 255, 0, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-install:hover,
+    .btn-install:focus-visible {
+      background: rgba(184, 255, 0, 0.16);
+      outline: none;
+    }
+
+    .btn-install:active {
+      transform: scale(0.95);
+    }
+
+    /* iOS Safari Install Guide Modal */
+    .ios-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 2, 14, 0.84);
+      backdrop-filter: blur(4px);
+    }
+
+    .ios-modal-card {
+      width: min(400px, 100%);
+      background: linear-gradient(165deg, #271147 0%, #120628 100%);
+      border: 3px solid var(--neon-cyan);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(0, 240, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .ios-modal-title {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--neon-lime);
+      text-shadow: 0 0 10px rgba(184, 255, 0, 0.65);
+    }
+
+    .ios-modal-steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .ios-modal-steps li {
+      background: rgba(10, 4, 24, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .ios-modal-steps strong {
+      color: var(--neon-cyan);
+    }
+
+    .ios-modal-close {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: #0b0318;
+      background: linear-gradient(180deg, var(--neon-lime) 0%, #8de600 100%);
+      border: 2px solid #eaff99;
+      border-radius: 10px;
+      padding: 12px 18px;
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #4d7c00;
+    }
+
+    .ios-modal-close:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #4d7c00;
     }
 
     /* Inner Curved Glowing CRT Glass Screen */
@@ -1553,7 +1670,8 @@
         font-size: 9px;
         padding: 5px 7px;
       }
-      .btn-mute {
+      .btn-mute,
+      .btn-install {
         font-size: 9px;
         padding: 6px 8px;
       }
@@ -1802,6 +1920,7 @@
           <div id="crt-channel-badge" class="crt-channel-badge">CH 90 • MENU</div>
         </div>
         <div class="crt-top-controls">
+          <button id="btn-install" class="btn-install hidden" type="button" aria-label="Install App">INSTALL</button>
           <button id="btn-mute" class="btn-mute" type="button" aria-label="Toggle Sound">SFX: ON</button>
         </div>
       </header>
@@ -2049,6 +2168,18 @@
     </section>
   </main>
 
-  <script src="dist/bundle.js"></script>
+  <div id="ios-install-modal" class="ios-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
+    <div class="ios-modal-card">
+      <h2 id="ios-modal-title" class="ios-modal-title">INSTALL ON iPHONE / iPAD</h2>
+      <ol class="ios-modal-steps">
+        <li>1. Tap the <strong>Share</strong> button in Safari's toolbar.</li>
+        <li>2. Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>3. Tap <strong>Add</strong> to launch 90's Trivia offline anytime!</li>
+      </ol>
+      <button id="btn-ios-modal-close" class="ios-modal-close" type="button">GOT IT</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

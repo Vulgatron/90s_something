@@ -1,6 +1,7 @@
 import { RetroAudioEngine } from './audioEngine';
 import { ArcadeCanvasFx } from './canvasFx';
 import { GameShowHostAnimator } from './hostAnimator';
+import { initPwaInstall, type PwaInstallController } from './pwa';
 import { buildLightningDeck, buildRunDeck } from './questions';
 import {
   DEFAULT_LEADERBOARD,
@@ -35,6 +36,7 @@ class NinetiesSomethingGame {
   private audio: RetroAudioEngine;
   private fx: ArcadeCanvasFx;
   private hostAnimator: GameShowHostAnimator;
+  private pwa: PwaInstallController;
 
   private screen: ScreenState = 'title';
   private paused = false;
@@ -168,6 +170,15 @@ class NinetiesSomethingGame {
     const gameplayHostCanvas = document.getElementById('gameplay-host-canvas') as HTMLCanvasElement | null;
     this.fx = new ArcadeCanvasFx(bgCanvas, hostCanvas);
     this.hostAnimator = new GameShowHostAnimator(gameplayHostCanvas);
+    this.pwa = initPwaInstall({
+      installBtn: document.getElementById('btn-install') as HTMLButtonElement | null,
+      iosModal: document.getElementById('ios-install-modal'),
+      iosModalCloseBtn: document.getElementById('btn-ios-modal-close') as HTMLButtonElement | null,
+      onInteract: () => {
+        this.audio.unlockAndStartBgm();
+        this.audio.playClick();
+      },
+    });
 
     this.setupListeners();
     this.updateDeviceCopy();
@@ -359,6 +370,7 @@ class NinetiesSomethingGame {
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (this.pwa.isModalOpen()) return;
       // Do not intercept typing while player enters 3-character arcade initials
       if (document.activeElement === this.initialsInputEl) return;
 

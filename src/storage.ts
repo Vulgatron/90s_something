@@ -1,4 +1,4 @@
-import { loadState, saveState } from '@pillowfort/web-kit/platform';
+import { loadState, saveState } from './webKitCompat';
 import type { ArcadeScoreEntry, PersistedRecords } from './types';
 
 const STORAGE_KEY = 'nineties_something_records_v1';

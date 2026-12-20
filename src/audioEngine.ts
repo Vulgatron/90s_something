@@ -1,4 +1,4 @@
-import { createAudio, type AudioManager } from '@pillowfort/web-kit/audio';
+import { createAudio, type AudioManager } from './webKitCompat';
 import type { AudioClipId } from './types';
 
 interface ActiveClip {
