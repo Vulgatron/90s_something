@@ -1693,7 +1693,32 @@
       .play-footer-hint {
         display: none;
       }
+          /* Replace answer buttons with feedback after selection */
+    #view-play:has(#feedback-banner:not(.hidden)) .options-grid {
+      display: none;
     }
+
+    #feedback-banner {
+      flex: 1;
+      min-height: 0;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    #feedback-banner:not(.hidden) {
+      margin-top: 0;
+      padding: 10px 14px;
+    }
+
+    .feedback-title {
+      font-size: clamp(12px, 2vw, 16px);
+    }
+
+    .feedback-detail {
+      font-size: clamp(13px, 1.8vw, 16px);
+      line-height: 1.4;
+    }
+  }
 
   </style>
 </head>
