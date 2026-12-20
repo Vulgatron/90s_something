@@ -30,8 +30,8 @@ export default defineConfig({
       ],
       manifest: {
         id: './',
-        name: "90's Something — Neon Arcade Trivia",
-        short_name: "90's Trivia",
+        name: "90's Something",
+        short_name: "90's Something",
         description:
           '12 timed rounds of 1990s nostalgia trivia plus a 10-second Lightning Round inside a retro neon CRT arcade cabinet.',
         theme_color: '#090314',
