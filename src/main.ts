@@ -619,7 +619,7 @@ class NinetiesSomethingGame {
     const isAudio = Boolean(q.audioClip);
     this.audioChallengeBoxEl.classList.toggle('hidden', !isAudio);
     if (isAudio && q.audioClip) {
-      this.audioStatusEl.textContent = 'NOW PLAYING 90s SYNTH CLIP...';
+      this.audioStatusEl.textContent = 'NOW PLAYING 90s STUDIO MIX...';
       this.audio.playAudioChallenge(q.audioClip);
     }
 
@@ -656,7 +656,7 @@ class NinetiesSomethingGame {
     const q = this.deck[this.questionIndex];
     if (!q?.audioClip) return;
     this.audio.unlockAndStartBgm();
-    this.audioStatusEl.textContent = 'REPLAYING 90s SYNTH CLIP...';
+    this.audioStatusEl.textContent = 'REPLAYING 90s STUDIO MIX...';
     this.audio.playAudioChallenge(q.audioClip);
   }
 
@@ -1030,30 +1030,43 @@ class NinetiesSomethingGame {
     const h = this.visualizerCanvasEl.height;
 
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(10, 4, 24, 0.85)';
+    ctx.fillStyle = 'rgba(10, 4, 24, 0.9)';
     ctx.fillRect(0, 0, w, h);
 
     const barCount = 18;
-    const bars = this.audio.getVisualizerBars(barCount, this.elapsedSec);
-    const gap = 4;
+    const { bars, peaks } = this.audio.getVisualizerData(barCount, this.elapsedSec);
+    const gap = 3;
     const barW = Math.floor((w - gap * (barCount + 1)) / barCount);
 
     for (let i = 0; i < barCount; i++) {
       const val = bars[i];
-      const bh = Math.max(4, Math.round(val * (h - 10)));
+      const peakVal = peaks[i];
+      const usableH = h - 8;
+      const bh = Math.max(3, Math.round(val * usableH));
       const bx = gap + i * (barW + gap);
-      const by = h - bh - 4;
+      const by = h - bh - 3;
 
-      ctx.fillStyle = i % 3 === 0 ? '#00f0ff' : i % 3 === 1 ? '#ff2a85' : '#b8ff00';
+      const color = i % 3 === 0 ? '#00f0ff' : i % 3 === 1 ? '#ff2a85' : '#b8ff00';
+
+      // Subtle phosphor backdrop glow
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.22;
+      ctx.fillRect(bx - 1, Math.max(2, by - 1), barW + 2, bh + 2);
+
+      // Crisp main frequency bar
+      ctx.globalAlpha = 0.95;
       ctx.fillRect(bx, by, barW, bh);
 
-      // Peak pixel cap
+      // Falling white pixel peak-hold cap
+      const peakH = Math.max(3, Math.round(peakVal * usableH));
+      const peakY = Math.max(2, h - peakH - 5);
+      ctx.globalAlpha = 1;
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(bx, Math.max(2, by - 3), barW, 2);
+      ctx.fillRect(bx, peakY, barW, 2);
     }
 
     if (this.audio.isClipPlaying()) {
-      this.audioStatusEl.textContent = 'PLAYING 90s SYNTH CLIP...';
+      this.audioStatusEl.textContent = 'PLAYING 90s STUDIO MIX...';
     } else if (!this.answeringLocked) {
       this.audioStatusEl.textContent = 'CLIP FINISHED — TAP REPLAY TO HEAR AGAIN';
     }

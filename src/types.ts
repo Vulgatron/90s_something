@@ -29,7 +29,11 @@ export type AudioClipId =
   | 'paranormal_mystery'
   | 'dialup_handshake'
   | 'saturday_cartoon'
-  | 'arcade_eurodance';
+  | 'arcade_eurodance'
+  | 'grunge_garage_rock'
+  | 'boombap_hiphop'
+  | 'pc_startup_chime'
+  | 'fighting_arcade_select';
 
 export interface TriviaQuestion {
   id: string;

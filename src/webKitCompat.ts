@@ -22,7 +22,7 @@ export interface AudioManager {
   load(assets: Record<string, string>): Promise<AudioLoadResult>;
   unlock(): void;
   playBgm(id: string, opts?: PlayBgmOptions): void;
-  setBgmVolume(volume: number): void;
+  setBgmVolume(volume: number, fadeMs?: number): void;
   isMuted(): boolean;
   toggleMute(): boolean;
   dispose(): void;
@@ -217,12 +217,15 @@ export function createAudio(options: CreateAudioOptions = {}): AudioManager {
         if (decoded) startDecodedBgm(decoded, opts);
       });
     },
-    setBgmVolume(volume: number): void {
+    setBgmVolume(volume: number, fadeMs = 180): void {
       bgmVolume = Math.max(0, Math.min(1, volume));
       if (ctx && bgmGain) {
         const now = ctx.currentTime;
+        const current = bgmGain.gain.value;
+        const fadeSec = Math.max(0.02, fadeMs / 1000);
         bgmGain.gain.cancelScheduledValues(now);
-        bgmGain.gain.setTargetAtTime(bgmVolume, now, 0.06);
+        bgmGain.gain.setValueAtTime(current, now);
+        bgmGain.gain.linearRampToValueAtTime(bgmVolume, now + fadeSec);
       }
     },
     isMuted(): boolean {
